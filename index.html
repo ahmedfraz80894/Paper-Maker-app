@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Exam Paper Maker</title>
+<style>
+:root{--navy:#1F3864;--teal:#0E8A7D;--bg:#F2F4F8;--line:#D5DAE3;--bad:#C00000;--ok:#00803A;--ur:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic','Noto Sans Arabic','DejaVu Sans',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1b2333}
+header#top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px}
+header#top button{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:10px}
+header#top #title{flex:1;text-align:center;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main#app{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav#tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11.5px;color:#64708a;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs button span{font-size:20px;line-height:1}
+nav#tabs button.on{color:var(--navy);font-weight:700}
+.card-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card-box h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
+.muted{color:#64708a;font-size:12.5px;line-height:1.45}
+label{display:block;font-size:12.5px;font-weight:600;color:#44506a;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px;border:1px solid #c3cada;border-radius:10px;background:#fff;color:#111}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{padding:0;height:30px}
+input[type=checkbox],input[type=radio]{width:auto}
+.btn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:700}
+.btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.red{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.ok{background:var(--teal)}
+.btn.small{display:inline-block;width:auto;margin:0;padding:8px 12px;font-size:13px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.fld{display:flex;gap:6px;align-items:flex-start}.fld>input,.fld>textarea{flex:1}
+.mic{flex:0 0 42px;height:42px;border-radius:50%;border:1.5px solid var(--teal);background:#fff;font-size:19px;color:var(--teal);padding:0}
+.mic.on{background:#d33;color:#fff;border-color:#d33}
+.paperrow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.paperrow .pi{flex:1;min-width:0}.paperrow b{display:block;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;background:#E6F3F1;color:var(--teal);border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.sn{background:#EAF0FB;color:var(--navy)}
+.qrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;background:#FAFBFD}
+.qrow .qi{flex:1;min-width:0;font-size:13.5px}.qrow .qi b{color:var(--navy)}
+.ib{border:1px solid #c3cada;background:#fff;border-radius:9px;width:36px;height:36px;font-size:15px;padding:0;color:var(--navy)}
+.ib.del{color:var(--bad)}
+.itemcard{border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;background:#FAFBFD}
+.itemcard .num{font-weight:700;color:var(--navy);font-size:13px}
+.seg{display:flex;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;color:var(--navy);padding:10px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--navy);color:#fff}
+.sliderv{float:right;color:var(--navy);font-weight:700}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.prevWrap{background:#8A93A6;border-radius:10px;overflow:hidden;position:relative}
+.prevInner{display:flex;flex-direction:column;gap:12px;align-items:flex-start;transform-origin:top left}
+.warn{color:var(--bad)}.good{color:var(--ok)}
+#printArea{display:none}
+/* ---------- the exam paper ---------- */
+.pp{color:#000;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp.serif{font-family:'Times New Roman','Liberation Serif','Noto Serif','DejaVu Serif',var(--ur),serif}
+.pp.sans{font-family:Arial,'Liberation Sans','Noto Sans','DejaVu Sans',var(--ur),sans-serif}
+.pp [dir=rtl],.pp .rtl{font-family:var(--ur)}
+.pg{box-sizing:border-box;position:relative;background:#fff;overflow:hidden;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pc{overflow:hidden}
+.pf{position:absolute;display:flex;justify-content:space-between;font-size:8.5pt;border-top:.25mm solid #888;padding-top:1mm;color:#333}
+.pp .hd{text-align:center;position:relative;padding-bottom:2mm}
+.pp .hd img{position:absolute;left:0;top:0;height:19mm;max-width:26mm;object-fit:contain}
+.pp .sn{font-weight:bold;font-size:1.55em;line-height:1.15;padding:0 27mm}
+.pp .cn{font-size:1.05em;margin-top:.5mm}
+.pp .et{font-weight:bold;font-size:1.15em;text-decoration:underline;margin-top:1.5mm}
+.pp table.info{width:100%;border-collapse:collapse;margin-top:2.5mm}
+.pp table.info td{border:.35mm solid #000;padding:1mm 2mm;font-size:.95em}
+.pp .nmline{display:flex;gap:4mm;margin-top:3.5mm;font-size:.95em}
+.pp .nmline span{flex:1;white-space:nowrap;overflow:hidden}
+.pp .nmline span:first-child{flex:2.2}
+.pp .instr{border:.3mm dashed #555;padding:1.2mm 2mm;margin-top:3mm;font-size:.92em}
+.pp .st{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;font-weight:bold;font-size:1.08em;border-bottom:.4mm solid #000;margin-top:3mm;padding-bottom:.6mm}
+.pp .stn{font-style:italic;font-size:.92em;padding-top:.8mm}
+.pp .qh{display:grid;grid-template-columns:auto 1fr auto;column-gap:2mm;font-weight:bold;align-items:baseline}
+.pp .qm{white-space:nowrap}
+.pp .it{display:grid;grid-template-columns:11mm 1fr auto;column-gap:1mm;margin-inline-start:7mm;align-items:baseline}
+.pp .il{white-space:nowrap}
+.pp .opts{display:grid;gap:.6mm 3mm;margin-top:.8mm}
+.pp .im{white-space:nowrap;font-size:.9em}
+.pp .rl{border-bottom:.25mm solid #555;margin-inline-start:7mm}
+.pp .rl.dot{border-bottom-style:dotted}
+.pp .endn{text-align:center;font-weight:bold;margin-top:4mm}
+@media print{
+ html,body{background:#fff!important}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important}
+ #printArea .pg{box-shadow:none;page-break-after:always;break-after:page}
+ #printArea .pg:last-child{page-break-after:auto;break-after:auto}
+}
+</style></head>
+<body>
+<header id="top"><button id="back">&#8249;</button><div id="title">Exam Paper Maker</div><button id="act">&#8942;</button></header>
+<main id="app"></main>
+<nav id="tabs"></nav>
+<div id="toast"></div>
+<div id="printArea" class="pp"></div>
+<script>
+/* ================= BASICS ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const T = s => esc(s).replace(/\n/g, '<br>');
+const isRTL = s => { const m = String(s || '').match(/[A-Za-z\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/); return !!m && /[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(m[0]); };
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800); }
+const IDX = 'epm.index', PK = 'epm.p.', PREF = 'epm.prefs';
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('Storage is full - delete some old papers or the logo'); return false; } };
+const prefs = Object.assign({ voice: 'en-US' }, lsGet(PREF, {}));
+const savePrefs = () => lsSet(PREF, prefs);
+
+/* ================= SHA-256 (offline, no library) ================= */
+const _K = [], _H0 = [];
+(function () { let n = 2, c = 0; while (c < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; }
+  if (p) { if (c < 8) _H0[c] = Math.floor((Math.pow(n, 1 / 2) % 1) * 4294967296) | 0; _K[c] = Math.floor((Math.pow(n, 1 / 3) % 1) * 4294967296) | 0; c++; } n++; } })();
+function sha256(msg) {
+  const ror = (v, a) => (v >>> a) | (v << (32 - a));
+  const u = unescape(encodeURIComponent(msg)); const b = []; for (let i = 0; i < u.length; i++) b.push(u.charCodeAt(i));
+  const bits = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+  const hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+  for (let i = 3; i >= 0; i--) b.push((hi >>> (i * 8)) & 255); for (let i = 3; i >= 0; i--) b.push((lo >>> (i * 8)) & 255);
+  let H = _H0.slice();
+  for (let o = 0; o < b.length; o += 64) {
+    const w = new Array(64);
+    for (let i = 0; i < 16; i++) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+    for (let i = 16; i < 64; i++) { const s0 = ror(w[i - 15], 7) ^ ror(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = ror(w[i - 2], 17) ^ ror(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ror(e, 6) ^ ror(e, 11) ^ ror(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + _K[i] + w[i]) | 0;
+      const S0 = ror(a, 2) ^ ror(a, 13) ^ ror(a, 22), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H = [(H[0] + a) | 0, (H[1] + bb) | 0, (H[2] + c) | 0, (H[3] + d) | 0, (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+  }
+  return H.map(x => ('00000000' + (x >>> 0).toString(16)).slice(-8)).join('');
+}
+
+/* ================= LOGIN ================= */
+const AUTH = {
+  admin: { role: 'admin', h: '15710098551114cb3998c541f119d93cabe55acd5ba65cbcec00e9d741451fa0' },
+  head: { role: 'supervisor', h: '46a235d8d1cb25c7c72f0f42263776ed6b4ba6432fa1b792048bbbe37c583741' },
+  wws: { role: 'user', h: 'cfa7b2feadf5279e944f0a96409359d2f07c825331da46bda3b46f4affd7944a' }
+};
+const AUTHK = 'epm.auth', SESS = 'epm.sess';
+let ROLE = '', USER = '';
+const isAdmin = () => ROLE === 'admin';
+const authHash = u => { const o = lsGet(AUTHK, {}); return o[u] || AUTH[u].h; };
+function tryLogin(u, p) { u = String(u || '').trim().toLowerCase(); if (!AUTH[u]) return ''; return sha256('RCS|' + u + '|' + p) === authHash(u) ? u : ''; }
+try { const su = sessionStorage.getItem(SESS); if (su && AUTH[su]) { USER = su; ROLE = AUTH[su].role; } } catch (e) {}
+let fails = 0, lockUntil = 0;
+function logout() { flush(); P = null; ROLE = ''; USER = ''; try { sessionStorage.removeItem(SESS); } catch (e) {} ui.view = 'home'; render(); }
+function viewLogin(app) {
+  setHeader('Exam Paper Maker', false, false); $('#tabs').style.display = 'none';
+  app.innerHTML = `<div style="max-width:380px;margin:30px auto 0"><div style="text-align:center;margin-bottom:16px"><img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25)"><h2 style="margin:10px 0 2px;color:var(--navy)">Exam Paper Maker</h2><div class="muted">Please log in to continue</div></div>
+    <div class="card-box"><label>User name</label><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label>Password</label><div class="fld"><input id="lp" type="password" autocomplete="current-password" style="flex:1"><button type="button" class="btn small alt" id="lshow" style="margin:0">Show</button></div>
+      <div id="lerr" class="warn" style="min-height:20px;margin-top:8px;font-size:13px"></div><button class="btn" id="lgo">Log in</button></div>
+    <div class="muted" style="text-align:center">Developer : Ahmed Fraz</div></div>`;
+  const go = () => {
+    const now = Date.now(); if (now < lockUntil) { $('#lerr').textContent = 'Too many wrong attempts. Wait ' + Math.ceil((lockUntil - now) / 1000) + ' seconds.'; return; }
+    const u = tryLogin($('#lu').value, $('#lp').value);
+    if (!u) { fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; $('#lerr').textContent = 'Too many wrong attempts. Wait 30 seconds.'; } else $('#lerr').textContent = 'Wrong user name or password.'; $('#lp').value = ''; return; }
+    fails = 0; USER = u; ROLE = AUTH[u].role; try { sessionStorage.setItem(SESS, u); } catch (e) {} ui.view = 'home'; render();
+  };
+  $('#lgo').onclick = go; $('#lp').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#lu').onkeydown = e => { if (e.key === 'Enter') $('#lp').focus(); };
+  $('#lshow').onclick = () => { const p = $('#lp'), sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; $('#lshow').textContent = sh ? 'Hide' : 'Show'; };
+}
+function viewSettings(app) {
+  setHeader('Settings', true, false);
+  app.innerHTML = `<div class="card-box"><h3>Account</h3><div class="muted">Logged in as <b>${esc(USER)}</b> (${ROLE === 'admin' ? 'Administrator' : ROLE === 'supervisor' ? 'Supervisor' : 'User'})</div><button class="btn alt" id="lo">Log out</button></div>
+    ${isAdmin() ? `<div class="card-box"><h3>Change passwords</h3><div class="muted">Only the administrator can change passwords. Accounts: <b>admin</b>, <b>Head</b> (supervisor), <b>wws</b> (user).</div>
+      <label>Account</label><select id="pwu"><option value="admin">admin</option><option value="head">Head (supervisor)</option><option value="wws">wws (user)</option></select>
+      <label>New password</label><input id="pw1" type="password" autocomplete="new-password"><label>Confirm new password</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" id="pwsave">Change password</button></div>` : ''}
+    <div class="card-box"><h3>About</h3><div class="muted">Exam Paper Maker - create junior and senior exam papers, preview them and print or save as PDF. Papers are saved on this phone.<br>Developer: Ahmed Fraz</div></div>`;
+  $('#lo').onclick = () => logout();
+  if (isAdmin()) $('#pwsave').onclick = () => { const u = $('#pwu').value, a = $('#pw1').value, b = $('#pw2').value;
+    if (a.length < 4) return toast('Password must be at least 4 characters'); if (a !== b) return toast('The two passwords do not match');
+    const o = lsGet(AUTHK, {}); o[u] = sha256('RCS|' + u + '|' + a); lsSet(AUTHK, o); $('#pw1').value = ''; $('#pw2').value = ''; toast('Password changed for ' + u); };
+}
+
+/* ================= PAPER MODEL ================= */
+const KINDS = { mcq: 'Multiple choice', tf: 'True / False', fill: 'Fill in the blanks', short: 'Short questions', long: 'Long question', custom: 'Other / free text' };
+const DEFTXT = { mcq: 'Choose the correct option.', tf: 'Write True or False.', fill: 'Fill in the blanks.', short: 'Answer the following questions.', long: 'Answer the following questions in detail.', custom: '' };
+function newQ(kind) { return { id: uid(), kind, text: DEFTXT[kind] || '', marks: '', attempt: 0, lines: kind === 'short' ? 2 : kind === 'long' ? 8 : 0, linesMode: kind === 'long' ? 'whole' : 'item', items: [] }; }
+function newItem(kind) { return { id: uid(), t: '', o: ['', '', '', ''], m: '' }; }
+function newPaper(type, sample) {
+  const jr = type === 'junior';
+  const p = { id: uid(), created: Date.now(), updated: Date.now(),
+    d: { school: '', city: '', cls: '', subject: '', title: 'Mid Term Examination 2026', date: '', marks: '', time: '', logo: '', instr: '', name: true },
+    l: { type, size: 'A4', font: jr ? 14 : 12, margin: 12, family: 'serif', qStyle: 'Q1.', itemStyle: 'roman', itemWrap: '(x)', optStyle: 'alpha', marksStyle: 'brackets', showMarks: true, qGap: jr ? 6 : 4, itemGap: jr ? 2.5 : 1.5, lineGap: 9, lineStyle: 'solid', optCols: 'auto', continueNum: true, endNote: true },
+    sections: [{ id: uid(), title: 'Section A - Objective', time: '', note: '', qs: [] }, { id: uid(), title: 'Section B - Subjective', time: '', note: '', qs: [] }] };
+  if (sample) fillSample(p, jr);
+  return p;
+}
+function mk(kind, text, marks, items, extra) { const q = newQ(kind); q.text = text; q.marks = marks; q.items = items.map(x => { const i = newItem(); if (Array.isArray(x)) { i.t = x[0]; i.o = x.slice(1); } else i.t = x; return i; }); return Object.assign(q, extra || {}); }
+function fillSample(p, jr) {
+  const d = p.d; d.school = 'Your School Name'; d.city = 'Your City'; d.title = 'Mid Term Examination 2026';
+  const [A, B] = p.sections;
+  if (jr) {
+    d.cls = 'Class 3'; d.subject = 'English'; d.time = '1 Hour 30 Minutes'; d.marks = '35';
+    A.qs.push(mk('mcq', 'Choose the correct option.', 5, [['A cat has ___ legs.', '2', '3', '4', '6'], ['The opposite of "hot" is ___.', 'cold', 'warm', 'big', 'red'], ['We see with our ___.', 'ears', 'eyes', 'nose', 'hands'], ['Which one is a fruit?', 'Chair', 'Apple', 'Pen', 'Door'], ['The sun rises in the ___.', 'east', 'west', 'north', 'south']]));
+    A.qs.push(mk('tf', 'Write True or False.', 5, ['A fish can fly.', 'The sky is blue.', 'We have two hands.', 'Ice is hot.', 'A week has seven days.']));
+    A.qs.push(mk('fill', 'Fill in the blanks.', 5, ['The first month of the year is ________.', 'A baby cat is called a ________.', 'We drink ________ every day.', 'Friday comes after ________.', 'A circle has no ________.']));
+    B.qs.push(mk('short', 'Answer the following questions.', 10, ['What is your name?', 'Where do you live?', 'Name three colours.', 'What is the plural of "child"?', 'Write the days of the week.', 'Who is your best friend?'], { attempt: 5, lines: 2 }));
+    B.qs.push(mk('long', "Write a short paragraph on 'My School'.", 10, [], { lines: 8, linesMode: 'whole' }));
+  } else {
+    d.cls = 'Class 9'; d.subject = 'General Science'; d.time = '2 Hours 30 Minutes'; d.marks = '50';
+    A.time = '20 Minutes';
+    A.qs.push(mk('mcq', 'Choose the correct option.', 10, [['The SI unit of force is:', 'Joule', 'Newton', 'Watt', 'Pascal'], ['Water boils at ___ at sea level.', '90 C', '100 C', '110 C', '120 C'], ['The powerhouse of the cell is the:', 'Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'], ['Which gas do plants take in?', 'Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], ['Speed is distance divided by:', 'Mass', 'Time', 'Force', 'Volume'], ['The chemical symbol of sodium is:', 'S', 'So', 'Na', 'N'], ['Sound cannot travel through:', 'Water', 'Air', 'Steel', 'Vacuum'], ['The pH of a neutral solution is:', '0', '7', '10', '14'], ['Which is a vector quantity?', 'Mass', 'Speed', 'Velocity', 'Time'], ['DNA is found in the:', 'Nucleus', 'Cell wall', 'Vacuole', 'Membrane']]));
+    A.qs.push(mk('tf', 'Write True or False.', 5, ['Light travels faster than sound.', 'Plants release oxygen at night only.', 'An atom is electrically neutral.', 'Mercury is a liquid metal at room temperature.', 'Friction always helps motion.']));
+    B.time = '2 Hours 10 Minutes'; B.note = 'Attempt as directed. Write neat and clean.';
+    B.qs.push(mk('short', 'Write short answers of any FIVE.', 15, ['Define speed and velocity.', 'What is photosynthesis?', 'State Newton\'s first law.', 'Differentiate between an acid and a base.', 'What is an ecosystem?', 'Define density with its unit.', 'Why do we need a balanced diet?'], { attempt: 5, lines: 0 }));
+    B.qs.push(mk('long', 'Answer the following in detail.', 20, [['Explain the structure of a plant cell with a neat labelled diagram.'], ['State Newton\'s second law of motion.'], ['A force of 20 N acts on a mass of 4 kg. Find the acceleration.']], { lines: 0 }));
+    B.qs[1].items[0].m = 10; B.qs[1].items[1].m = 4; B.qs[1].items[2].m = 6;
+    B.qs[1].items.forEach(i => { i.o = ['', '', '', '']; });
+  }
+}
+/* storage */
+function loadIndex() { return lsGet(IDX, []); }
+function saveIndexEntry(p) { const ix = loadIndex().filter(x => x.id !== p.id); ix.unshift({ id: p.id, school: p.d.school, cls: p.d.cls, subject: p.d.subject, title: p.d.title, type: p.l.type, updated: p.updated }); lsSet(IDX, ix); }
+function savePaper(p) { p.updated = Date.now(); if (lsSet(PK + p.id, p)) saveIndexEntry(p); }
+function loadPaper(id) { const p = lsGet(PK + id, null); if (!p) return null; return normalize(p); }
+function normalize(p) { const b = newPaper(p.l && p.l.type || 'junior', false); p.d = Object.assign(b.d, p.d || {}); p.l = Object.assign(b.l, p.l || {}); p.sections = (p.sections && p.sections.length ? p.sections : b.sections); return p; }
+function deletePaper(id) { try { localStorage.removeItem(PK + id); } catch (e) {} lsSet(IDX, loadIndex().filter(x => x.id !== id)); }
+let P = null, saveT = null;
+function touch() { if (!P) return; clearTimeout(saveT); saveT = setTimeout(() => savePaper(P), 350); }
+function flush() { if (P) { clearTimeout(saveT); savePaper(P); } }
+window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+/* ================= NUMBERING / FORMATS ================= */
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx'];
+function itemNum(style, n) {
+  if (style === 'roman') return n < ROMAN.length ? ROMAN[n] : String(n);
+  if (style === 'ROMAN') return (n < ROMAN.length ? ROMAN[n] : String(n)).toUpperCase();
+  if (style === 'alpha') return String.fromCharCode(96 + ((n - 1) % 26) + 1);
+  if (style === 'ALPHA') return String.fromCharCode(64 + ((n - 1) % 26) + 1);
+  return String(n);
+}
+const wrapNum = (w, s) => w === '(x)' ? '(' + s + ')' : w === 'x)' ? s + ')' : w === 'x.' ? s + '.' : s;
+const Q_STYLES = { 'Q1.': n => 'Q' + n + '.', 'Q.1': n => 'Q.' + n, 'Q1:': n => 'Q' + n + ':', 'Q1)': n => 'Q' + n + ')', 'Question 1:': n => 'Question ' + n + ':', '1.': n => n + '.', 'Q # 1': n => 'Q # ' + n, 'سوال 1': n => 'سوال ' + n + ':', 'سوال نمبر 1': n => 'سوال نمبر ' + n + ':' };
+const marksTxt = (st, m) => st === 'paren' ? '(' + m + ' marks)' : st === 'plain' ? m + ' marks' : st === 'label' ? 'Marks: ' + m : '[' + m + ']';
+const fmtDate = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(s || ''); };
+const PAGES = { A4: [210, 297], Letter: [215.9, 279.4], Legal: [215.9, 355.6] };
+const mmpx = 96 / 25.4;
+
+/* ================= BUILD BLOCKS (paper content) ================= */
+function buildBlocks(p) {
+  const d = p.d, l = p.l, B = [], jr = l.type === 'junior';
+  const fld = (lab, v) => v ? `<td>${esc(lab)}: <b>${esc(v)}</b></td>` : '';
+  let cells = [fld('Class', d.cls), fld('Subject', d.subject), fld('Date', fmtDate(d.date)), fld('Time', d.time), fld('Total Marks', d.marks)].filter(Boolean);
+  let rows = ''; for (let i = 0; i < cells.length; i += 3) { const ch = cells.slice(i, i + 3); if (ch.length < 3 && i > 0) ch[ch.length - 1] = ch[ch.length - 1].replace('<td>', '<td colspan="' + (4 - ch.length) + '">'); rows += '<tr>' + ch.join('') + '</tr>'; }
+  let head = `<div class="hd">${d.logo ? `<img src="${d.logo}" alt="">` : ''}<div class="sn" dir="auto">${T(d.school || 'School / Institute Name')}</div>${d.city ? `<div class="cn" dir="auto">${T(d.city)}</div>` : ''}${d.title ? `<div class="et" dir="auto">${T(d.title)}</div>` : ''}</div>`;
+  if (rows) head += `<table class="info">${rows}</table>`;
+  if (d.name) head += `<div class="nmline"><span>Name: ______________________________</span><span>Roll No: __________</span><span>Section: ________</span></div>`;
+  if (d.instr && d.instr.trim()) head += `<div class="instr" dir="auto"><b>Instructions:</b> ${T(d.instr)}</div>`;
+  B.push({ html: head + '<div style="height:1mm"></div>', keep: false });
+  let qn = 0;
+  p.sections.forEach(s => {
+    if (!s.qs.length) return;
+    if (!l.continueNum) qn = 0;
+    B.push({ html: `<div class="st"><span dir="auto">${T(s.title)}</span>${s.time ? `<span>Time: ${esc(s.time)}</span>` : ''}</div>${s.note ? `<div class="stn" dir="auto">${T(s.note)}</div>` : ''}<div style="height:2mm"></div>`, keep: true });
+    s.qs.forEach(q => {
+      qn++; const rtl = q.text.trim() ? isRTL(q.text) : q.items.some(i => isRTL(i.t)), dir = rtl ? 'rtl' : 'ltr';
+      const lab = (Q_STYLES[l.qStyle] || Q_STYLES['Q1.'])(qn);
+      let tx = esc(q.text); if (q.attempt > 0) tx += ` <span style="font-weight:normal">(Attempt any ${q.attempt})</span>`;
+      const mk = l.showMarks && q.marks !== '' && q.marks !== null ? marksTxt(l.marksStyle, q.marks) : '';
+      const hasItems = q.items.length > 0;
+      B.push({ html: `<div class="qh" dir="${dir}"><span>${esc(lab)}</span><span>${tx.replace(/\n/g, '<br>')}</span><span class="qm">${esc(mk)}</span></div>${hasItems || (jr && q.lines > 0 && q.linesMode === 'whole') ? '<div style="height:' + (l.itemGap + 0.5) + 'mm"></div>' : '<div style="height:' + l.qGap + 'mm"></div>'}`, keep: hasItems || (jr && q.lines > 0) });
+      const rl = (n) => { let h = ''; for (let k = 0; k < n; k++) h += `<div class="rl ${l.lineStyle === 'dot' ? 'dot' : ''}" style="height:${l.lineGap}mm"></div>`; return h; };
+      q.items.forEach((it, ix) => {
+        const last = ix === q.items.length - 1, nm = wrapNum(l.itemWrap, itemNum(l.itemStyle, ix + 1));
+        let body = `<div dir="auto">${T(it.t)}${q.kind === 'tf' ? ' <span style="white-space:nowrap">(True / False)</span>' : ''}</div>`;
+        if (q.kind === 'mcq') {
+          const os = it.o.map((o, k) => ({ t: o, n: wrapNum('(x)', itemNum(l.optStyle === 'ALPHA' ? 'ALPHA' : 'alpha', k + 1)) })).filter(o => o.t.trim());
+          if (os.length) { const mx = Math.max(...os.map(o => o.t.length)), cols = l.optCols === 'auto' ? (mx <= 14 ? 4 : mx <= 34 ? 2 : 1) : Number(l.optCols); body += `<div class="opts" style="grid-template-columns:repeat(${Math.min(cols, os.length === 3 && cols === 4 ? 3 : cols)},1fr)">${os.map(o => `<div dir="auto"><b>${o.n}</b> ${esc(o.t)}</div>`).join('')}</div>`; }
+        }
+        const itemLines = jr && q.lines > 0 && q.linesMode === 'item' ? q.lines : 0;
+        const imk = l.showMarks && it.m !== '' && it.m !== null && it.m !== undefined ? marksTxt(l.marksStyle, it.m) : '';
+        const pad = itemLines ? 0 : (last ? (jr && q.lines > 0 && q.linesMode === 'whole' ? 0 : l.qGap) : l.itemGap);
+        B.push({ html: `<div class="it" dir="${it.t.trim() ? (isRTL(it.t) ? 'rtl' : 'ltr') : dir}"><span class="il">${esc(nm)}</span><div>${body}</div><span class="im">${esc(imk)}</span></div>${itemLines ? '<div style="height:1mm"></div>' + rl(itemLines) + '<div style="height:' + (last ? l.qGap : l.itemGap) + 'mm"></div>' : '<div style="height:' + pad + 'mm"></div>'}`, keep: false });
+      });
+      if (jr && q.lines > 0 && q.linesMode === 'whole') {
+        let left = q.lines; while (left > 0) { const n = Math.min(6, left); left -= n; B.push({ html: rl(n) + (left <= 0 ? '<div style="height:' + l.qGap + 'mm"></div>' : ''), keep: false }); }
+      }
+    });
+  });
+  if (l.endNote) B.push({ html: '<div class="endn">- End of Paper -</div>', keep: false });
+  return B;
+}
+function paginate(p) {
+  const l = p.l, [W, H] = PAGES[l.size] || PAGES.A4, m = Number(l.margin), cw = W - 2 * m, ch = H - m - (m + 7);
+  const blocks = buildBlocks(p);
+  const ms = document.createElement('div'); ms.className = 'pp ' + l.family; ms.style.cssText = `position:absolute;left:-99999px;top:0;width:${cw}mm;font-size:${l.font}pt;visibility:hidden`;
+  ms.innerHTML = blocks.map(b => `<div class="blk">${b.html}</div>`).join(''); document.body.appendChild(ms);
+  const hs = $$('.blk', ms).map(e => e.getBoundingClientRect().height); document.body.removeChild(ms);
+  const groups = []; let g = null;
+  blocks.forEach((b, i) => { if (!g) g = { b: [], h: 0 }; g.b.push(b); g.h += hs[i]; if (!b.keep) { groups.push(g); g = null; } });
+  if (g) groups.push(g);
+  const lim = ch * mmpx, pages = []; let cur = [], used = 0;
+  groups.forEach(gr => { if (used + gr.h > lim + 0.5 && cur.length) { pages.push(cur); cur = []; used = 0; } cur.push(...gr.b); used += gr.h; });
+  if (cur.length) pages.push(cur);
+  return { pages, W, H, m, font: l.font, family: l.family };
+}
+function pagesHTML(p, cache) {
+  const r = cache || paginate(p), n = r.pages.length, d = p.d;
+  const foot = [d.cls, d.subject].filter(Boolean).join(' - ');
+  return r.pages.map((pg, i) => `<div class="pg pp ${r.family}" style="width:${r.W}mm;height:${r.H}mm;padding:${r.m}mm ${r.m}mm ${r.m + 7}mm ${r.m}mm;font-size:${r.font}pt"><div class="pc">${pg.map(b => b.html).join('')}</div><div class="pf" style="left:${r.m}mm;right:${r.m}mm;bottom:${Math.max(4, r.m * 0.55)}mm"><span dir="auto">${esc(foot)}</span><span>Page ${i + 1} of ${n}</span></div></div>`).join('');
+}
+function plainText(p) {
+  const d = p.d, l = p.l, o = []; o.push(d.school, d.city, d.title, [d.cls, d.subject, d.date && fmtDate(d.date), d.time && 'Time: ' + d.time, d.marks && 'Marks: ' + d.marks].filter(Boolean).join(' | '), '');
+  let qn = 0; p.sections.forEach(s => { if (!s.qs.length) return; if (!l.continueNum) qn = 0; o.push(s.title + (s.time ? ' (' + s.time + ')' : '')); s.qs.forEach(q => { qn++; o.push((Q_STYLES[l.qStyle] || Q_STYLES['Q1.'])(qn) + ' ' + q.text + (q.attempt ? ' (Attempt any ' + q.attempt + ')' : '') + (q.marks !== '' ? ' ' + marksTxt('brackets', q.marks) : ''));
+    q.items.forEach((it, i) => { o.push('  ' + wrapNum(l.itemWrap, itemNum(l.itemStyle, i + 1)) + ' ' + it.t + (q.kind === 'tf' ? ' (True / False)' : '')); if (q.kind === 'mcq') { const os = it.o.filter(x => x.trim()); if (os.length) o.push('      ' + os.map((x, k) => '(' + String.fromCharCode(97 + k) + ') ' + x).join('   ')); } }); o.push(''); }); });
+  return o.filter(x => x !== undefined).join('\n');
+}
+
+/* ================= VOICE TYPING ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBtn = null;
+const micBtn = id => `<button type="button" class="mic" data-for="${id}" title="Voice typing">&#127908;</button>`;
+function startMic(btn) {
+  const el = document.getElementById(btn.dataset.for); if (!el) return;
+  if (!SR) { toast('Voice typing is not available here. Use the microphone key on your phone keyboard (Google keyboard supports Urdu and English).'); return; }
+  const same = recBtn === btn; if (rec) { try { rec.stop(); } catch (e) {} }
+  if (same) return;
+  const r = new SR(); r.lang = prefs.voice; r.interimResults = true; r.continuous = false; rec = r; recBtn = btn; btn.classList.add('on');
+  const base = el.value; r.onresult = e => { let fin = '', itm = ''; for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript; else itm += x[0].transcript; }
+    el.value = (base + (base && !/\s$/.test(base) ? ' ' : '') + fin + itm).trim(); el.dispatchEvent(new Event('input', { bubbles: true })); };
+  r.onerror = e => toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Please allow the microphone' : e.error === 'no-speech' ? 'No speech heard' : 'Voice typing stopped: ' + e.error);
+  r.onend = () => { btn.classList.remove('on'); if (rec === r) { rec = null; recBtn = null; } };
+  try { r.start(); } catch (e) { btn.classList.remove('on'); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('.mic'); if (b) startMic(b); });
+const voiceSel = () => `<label>Voice typing language</label><div class="seg" id="vseg"><button data-v="en-US" class="${prefs.voice === 'en-US' ? 'on' : ''}">English</button><button data-v="ur-PK" class="${prefs.voice === 'ur-PK' ? 'on' : ''}">&#1575;&#1585;&#1583;&#1608; Urdu</button></div>`;
+function bindVoiceSel() { $$('#vseg button').forEach(b => b.onclick = () => { prefs.voice = b.dataset.v; savePrefs(); $$('#vseg button').forEach(x => x.classList.toggle('on', x === b)); }); }
+
+/* ================= NAVIGATION ================= */
+const ui = { view: 'home', tab: 'details', qid: null, stack: [] };
+function setHeader(title, back, act) { $('#title').textContent = title; $('#back').style.visibility = back ? 'visible' : 'hidden'; $('#act').style.visibility = act ? 'visible' : 'hidden'; $('#act').innerHTML = '&#9881;'; }
+function render() {
+  const app = $('#app'); app.innerHTML = ''; $('#tabs').style.display = 'none'; window.scrollTo(0, 0);
+  if (!ROLE) return viewLogin(app);
+  if (ui.view === 'home') return viewHome(app);
+  if (ui.view === 'settings') return viewSettings(app);
+  if (ui.view === 'qedit') return viewQEdit(app);
+  $('#tabs').style.display = 'flex'; drawTabs();
+  ({ details: viewDetails, questions: viewQuestions, layout: viewLayout, preview: viewPreview })[ui.tab](app);
+}
+function nav(view, extra) { Object.assign(ui, { view }, extra || {}); try { history.pushState({ v: view }, ''); } catch (e) {} render(); }
+function goBack() {
+  if (ui.view === 'settings') { ui.view = 'home'; return render(); }
+  if (ui.view === 'qedit') { ui.view = 'editor'; ui.tab = 'questions'; return render(); }
+  if (ui.view === 'editor') { flush(); P = null; ui.view = 'home'; return render(); }
+}
+window.addEventListener('popstate', () => { if (ui.view !== 'home') goBack(); });
+$('#back').onclick = () => { if (ui.view !== 'home') { try { history.back(); } catch (e) { goBack(); } } };
+function drawTabs() {
+  const T = [['details', '&#128221;', 'Details'], ['questions', '&#10067;', 'Questions'], ['layout', '&#127912;', 'Layout'], ['preview', '&#128209;', 'Preview']];
+  $('#tabs').innerHTML = T.map(t => `<button data-t="${t[0]}" class="${ui.tab === t[0] ? 'on' : ''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => { ui.tab = b.dataset.t; render(); });
+}
+
+/* ================= HOME ================= */
+function viewHome(app) {
+  setHeader('Exam Paper Maker', false, true);
+  const ix = loadIndex();
+  app.innerHTML = `<button class="btn ok" id="newj">+ New paper</button>
+    <h3 style="color:var(--navy);margin:16px 2px 8px;font-size:15px">My papers (${ix.length})</h3>
+    ${ix.length ? ix.map(x => `<div class="paperrow" data-id="${x.id}"><div class="pi"><b dir="auto">${esc([x.cls, x.subject].filter(Boolean).join(' - ') || 'Untitled paper')}</b><div class="muted" dir="auto">${esc(x.school || '')}${x.school && x.title ? ' | ' : ''}${esc(x.title || '')}</div><span class="pill ${x.type === 'junior' ? '' : 'sn'}">${x.type === 'junior' ? 'Junior' : 'Senior'}</span> <span class="muted">${new Date(x.updated).toLocaleDateString()}</span></div><button class="ib" data-dup="${x.id}" title="Duplicate">&#10064;</button><button class="ib del" data-del="${x.id}" title="Delete">&#128465;</button></div>`).join('') : '<div class="card-box muted">No papers yet. Tap <b>New paper</b> to start. Your papers are saved on this phone automatically.</div>'}
+    <div class="card-box"><h3>Backup</h3><button class="btn alt" id="bk">Save all papers to a backup file</button><label>Restore from a backup file</label><input type="file" id="rf" accept=".json,application/json,text/plain"></div>`;
+  $('#newj').onclick = () => viewNew(app);
+  $$('.paperrow', app).forEach(r => r.onclick = e => { if (e.target.closest('button')) return; P = loadPaper(r.dataset.id); if (!P) return toast('Could not open this paper'); nav('editor', { tab: 'details' }); });
+  $$('[data-dup]', app).forEach(b => b.onclick = () => { const q = loadPaper(b.dataset.dup); if (!q) return; q.id = uid(); q.d.title = q.d.title; savePaper(q); render(); toast('Paper copied'); });
+  $$('[data-del]', app).forEach(b => b.onclick = () => { if (confirm('Delete this paper?')) { deletePaper(b.dataset.del); render(); } });
+  $('#bk').onclick = () => { const all = loadIndex().map(x => loadPaper(x.id)).filter(Boolean); if (!all.length) return toast('Nothing to back up'); shareFile('exam_papers_backup.json', JSON.stringify({ type: 'epm-backup', papers: all })); };
+  $('#rf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o.type !== 'epm-backup' || !Array.isArray(o.papers)) throw 0; o.papers.forEach(p => { p.id = p.id || uid(); savePaper(normalize(p)); }); toast(o.papers.length + ' paper(s) restored'); render(); } catch (x) { toast('This is not a backup file from this app'); } }; r.readAsText(f); };
+}
+function viewNew(app) {
+  setHeader('New paper', false, false); let type = 'junior', sample = true;
+  app.innerHTML = `<div class="card-box"><h3>Choose the paper layout</h3><div class="seg" id="tseg"><button data-t="junior" class="on">Junior classes</button><button data-t="senior">Senior classes</button></div>
+    <div class="muted" id="tdesc" style="margin-top:8px"></div>
+    <label style="font-weight:normal"><input type="checkbox" id="smp" checked> Start with sample questions (you can change everything)</label>
+    <button class="btn ok" id="go">Create paper</button><button class="btn alt" id="cx">Cancel</button></div>`;
+  const desc = () => $('#tdesc').textContent = type === 'junior' ? 'Large text, adjustable ruled answer lines under the questions, more spacing.' : 'Compact layout. Questions are shown without answer lines.';
+  desc(); $$('#tseg button').forEach(b => b.onclick = () => { type = b.dataset.t; $$('#tseg button').forEach(x => x.classList.toggle('on', x === b)); desc(); });
+  $('#cx').onclick = () => render();
+  $('#go').onclick = () => { P = newPaper(type, $('#smp').checked); savePaper(P); nav('editor', { tab: 'details' }); };
+}
+
+/* ================= DETAILS ================= */
+function viewDetails(app) {
+  setHeader('Paper details', true, false); const d = P.d;
+  const f = (k, lab, ph, t) => `<label>${lab}</label><div class="fld"><input id="d_${k}" type="${t || 'text'}" value="${esc(d[k])}" placeholder="${ph || ''}" dir="auto">${t === 'date' || t === 'number' ? '' : micBtn('d_' + k)}</div>`;
+  app.innerHTML = `<div class="card-box"><h3>Institute</h3>${f('school', 'Institute / School name', 'e.g. Workers Welfare School')}${f('city', 'City', 'e.g. Rahim Yar Khan')}
+      <label>Logo (optional)</label><input type="file" id="logo" accept="image/*">${d.logo ? '<div style="margin-top:8px"><img src="' + d.logo + '" style="height:50px"> <button class="btn small red" id="rmlogo">Remove logo</button></div>' : ''}</div>
+    <div class="card-box"><h3>Exam</h3>${f('title', 'Exam title', 'e.g. Mid Term Examination 2026')}<div class="row"><div>${f('cls', 'Class', 'e.g. Class 3')}</div><div>${f('subject', 'Subject', 'e.g. English')}</div></div>
+      <div class="row"><div>${f('date', 'Date', '', 'date')}</div><div>${f('time', 'Time', 'e.g. 2 Hours')}</div></div>${f('marks', 'Total marks', 'e.g. 50')}</div>
+    <div class="card-box"><h3>Extra</h3><label>General instructions (optional)</label><div class="fld"><textarea id="d_instr" dir="auto" placeholder="e.g. Attempt all questions.">${esc(d.instr)}</textarea>${micBtn('d_instr')}</div>
+      <label style="font-weight:normal"><input type="checkbox" id="d_name" ${d.name ? 'checked' : ''}> Show Name / Roll No / Section line</label>${voiceSel()}</div>`;
+  bindVoiceSel();
+  ['school', 'city', 'title', 'cls', 'subject', 'date', 'time', 'marks', 'instr'].forEach(k => { const e = $('#d_' + k); e.oninput = () => { d[k] = e.value; touch(); }; });
+  $('#d_name').onchange = e => { d.name = e.target.checked; touch(); };
+  $('#logo').onchange = e => { const fl = e.target.files[0]; if (!fl) return; const im = new Image(); im.onload = () => { const s = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); d.logo = cv.toDataURL('image/png'); touch(); render(); }; im.src = URL.createObjectURL(fl); };
+  if ($('#rmlogo')) $('#rmlogo').onclick = () => { d.logo = ''; touch(); render(); };
+}
+
+/* ================= QUESTIONS ================= */
+const qSum = () => P.sections.reduce((a, s) => a + s.qs.reduce((b, q) => b + (Number(q.marks) || 0), 0), 0);
+function viewQuestions(app) {
+  setHeader('Questions', true, false); let num = 0;
+  const total = qSum(), pt = Number(P.d.marks) || 0;
+  let h = `<div class="card-box"><div class="muted">Questions total: <b class="${pt && total !== pt ? 'warn' : 'good'}">${total}</b>${pt ? ' of paper total <b>' + pt + '</b>' : ''}${pt && total !== pt ? ' - does not match' : ''}</div>${P.d.marks != total ? '<button class="btn small alt" id="settot" style="margin-top:8px">Use ' + total + ' as total marks</button>' : ''}${voiceSel()}</div>`;
+  P.sections.forEach((s, si) => {
+    h += `<div class="card-box"><div class="fld"><input data-st="${si}" value="${esc(s.title)}" dir="auto" style="font-weight:700;color:var(--navy)"></div>
+      <div class="row"><div><label>Section time (optional)</label><input data-stt="${si}" value="${esc(s.time)}" placeholder="e.g. 20 Minutes"></div></div>
+      <label>Note under the section title (optional)</label><input data-sn="${si}" value="${esc(s.note)}" dir="auto" placeholder="e.g. Attempt all questions.">`;
+    s.qs.forEach((q, qi) => { if (!P.l.continueNum && qi === 0) num = 0; num++; h += `<div class="qrow"><div class="qi"><b>${esc((Q_STYLES[P.l.qStyle] || Q_STYLES['Q1.'])(num))}</b> <span class="pill sn">${KINDS[q.kind]}</span><div class="muted" dir="auto" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.text || '(no instruction)')}</div><div class="muted">${q.items.length} part(s)${q.marks !== '' ? ' | ' + q.marks + ' marks' : ''}</div></div>
+      <button class="ib" data-up="${si}:${qi}">&#9650;</button><button class="ib" data-dn="${si}:${qi}">&#9660;</button><button class="ib" data-ed="${si}:${qi}">&#9998;</button><button class="ib" data-cp="${si}:${qi}">&#10064;</button><button class="ib del" data-rm="${si}:${qi}">&#128465;</button></div>`; });
+    h += `<div class="row" style="margin-top:12px"><select id="addk${si}">${Object.keys(KINDS).map(k => `<option value="${k}">${KINDS[k]}</option>`).join('')}</select><button class="btn small ok" data-add="${si}" style="flex:0 0 auto">+ Add question</button></div></div>`;
+  });
+  app.innerHTML = h; bindVoiceSel();
+  $$('[data-st]').forEach(e => e.oninput = () => { P.sections[+e.dataset.st].title = e.value; touch(); });
+  $$('[data-stt]').forEach(e => e.oninput = () => { P.sections[+e.dataset.stt].time = e.value; touch(); });
+  $$('[data-sn]').forEach(e => e.oninput = () => { P.sections[+e.dataset.sn].note = e.value; touch(); });
+  if ($('#settot')) $('#settot').onclick = () => { P.d.marks = String(total); touch(); render(); };
+  const pos = a => a.split(':').map(Number);
+  $$('[data-add]').forEach(b => b.onclick = () => { const si = +b.dataset.add, q = newQ($('#addk' + si).value); q.items.push(newItem(q.kind)); P.sections[si].qs.push(q); touch(); ui.qid = q.id; nav('qedit'); });
+  $$('[data-ed]').forEach(b => b.onclick = () => { const [si, qi] = pos(b.dataset.ed); ui.qid = P.sections[si].qs[qi].id; nav('qedit'); });
+  const mv = (a, d) => { const [si, qi] = pos(a), L = P.sections[si].qs, j = qi + d; if (j < 0 || j >= L.length) return; [L[qi], L[j]] = [L[j], L[qi]]; touch(); render(); };
+  $$('[data-up]').forEach(b => b.onclick = () => mv(b.dataset.up, -1)); $$('[data-dn]').forEach(b => b.onclick = () => mv(b.dataset.dn, 1));
+  $$('[data-cp]').forEach(b => b.onclick = () => { const [si, qi] = pos(b.dataset.cp), c = JSON.parse(JSON.stringify(P.sections[si].qs[qi])); c.id = uid(); c.items.forEach(i => i.id = uid()); P.sections[si].qs.splice(qi + 1, 0, c); touch(); render(); });
+  $$('[data-rm]').forEach(b => b.onclick = () => { if (!confirm('Delete this question?')) return; const [si, qi] = pos(b.dataset.rm); P.sections[si].qs.splice(qi, 1); touch(); render(); });
+}
+function findQ(id) { for (const s of P.sections) { const i = s.qs.findIndex(q => q.id === id); if (i >= 0) return { s, i, q: s.qs[i] }; } return null; }
+function viewQEdit(app) {
+  const r = findQ(ui.qid); if (!r) { ui.view = 'editor'; ui.tab = 'questions'; return render(); }
+  const q = r.q, jr = P.l.type === 'junior'; setHeader('Edit question', true, false);
+  const drawItems = () => {
+    $('#items').innerHTML = q.items.map((it, i) => `<div class="itemcard"><div style="display:flex;align-items:center;gap:6px"><span class="num">${esc(wrapNum(P.l.itemWrap, itemNum(P.l.itemStyle, i + 1)))}</span><span style="flex:1"></span><button class="ib" data-iu="${i}">&#9650;</button><button class="ib" data-id="${i}">&#9660;</button><button class="ib del" data-ir="${i}">&#128465;</button></div>
+      <div class="fld" style="margin-top:6px"><textarea id="it_${i}" data-i="${i}" dir="auto" placeholder="${q.kind === 'fill' ? 'Type the sentence. Use ______ for the blank.' : 'Type the question'}">${esc(it.t)}</textarea>${micBtn('it_' + i)}</div>
+      ${q.kind === 'mcq' ? `<div class="row" style="margin-top:6px">${[0, 1].map(k => `<input data-o="${i}:${k}" dir="auto" value="${esc(it.o[k])}" placeholder="Option ${'abcd'[k]}">`).join('')}</div><div class="row" style="margin-top:6px">${[2, 3].map(k => `<input data-o="${i}:${k}" dir="auto" value="${esc(it.o[k])}" placeholder="Option ${'abcd'[k]}">`).join('')}</div>` : ''}
+      <div class="row" style="margin-top:6px"><div><input data-im="${i}" type="number" step="0.5" value="${esc(it.m)}" placeholder="Marks for this part (optional)"></div></div></div>`).join('') || '<div class="muted">No parts yet. Tap + Add part.</div>';
+    $$('#items textarea').forEach(e => e.oninput = () => { q.items[+e.dataset.i].t = e.value; touch(); });
+    $$('#items [data-o]').forEach(e => e.oninput = () => { const [i, k] = e.dataset.o.split(':').map(Number); q.items[i].o[k] = e.value; touch(); });
+    $$('#items [data-im]').forEach(e => e.oninput = () => { q.items[+e.dataset.im].m = e.value; touch(); });
+    const mvI = (i, d) => { const j = i + d; if (j < 0 || j >= q.items.length) return; [q.items[i], q.items[j]] = [q.items[j], q.items[i]]; touch(); drawItems(); };
+    $$('[data-iu]').forEach(b => b.onclick = () => mvI(+b.dataset.iu, -1)); $$('[data-id]').forEach(b => b.onclick = () => mvI(+b.dataset.id, 1));
+    $$('[data-ir]').forEach(b => b.onclick = () => { q.items.splice(+b.dataset.ir, 1); touch(); drawItems(); });
+  };
+  app.innerHTML = `<div class="card-box"><h3>Question</h3><label>Type</label><select id="qk">${Object.keys(KINDS).map(k => `<option value="${k}" ${q.kind === k ? 'selected' : ''}>${KINDS[k]}</option>`).join('')}</select>
+      <label>Section</label><select id="qs">${P.sections.map((s, i) => `<option value="${i}" ${s === r.s ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</select>
+      <label>Instruction / question text</label><div class="fld"><textarea id="qt" dir="auto">${esc(q.text)}</textarea>${micBtn('qt')}</div>
+      <div class="row"><div><label>Total marks</label><input id="qm" type="number" step="0.5" value="${esc(q.marks)}"></div><div><label>Attempt any (0 = all)</label><input id="qa" type="number" min="0" value="${q.attempt}"></div></div>
+      ${jr ? `<div class="row"><div><label>Answer lines (junior)</label><input id="ql" type="number" min="0" max="30" value="${q.lines}"></div><div><label>Lines placed</label><select id="qlm"><option value="item" ${q.linesMode === 'item' ? 'selected' : ''}>Under each part</option><option value="whole" ${q.linesMode === 'whole' ? 'selected' : ''}>After the whole question</option></select></div></div>` : '<div class="muted" style="margin-top:8px">Senior layout: no answer lines are printed. Change the layout type in the Layout tab.</div>'}${voiceSel()}</div>
+    <div class="card-box"><h3>Parts (${q.kind === 'mcq' ? 'with 4 options' : 'questions'})</h3><div id="items"></div>
+      <div class="row" style="margin-top:10px"><button class="btn small ok" id="addi">+ Add part</button><button class="btn small alt" id="addm">Add many at once</button></div></div>
+    <button class="btn" id="done">Done</button>`;
+  bindVoiceSel(); drawItems();
+  $('#qk').onchange = e => { q.kind = e.target.value; touch(); viewQEdit($('#app')); };
+  $('#qs').onchange = e => { const ns = P.sections[+e.target.value]; if (ns !== r.s) { r.s.qs.splice(r.i, 1); ns.qs.push(q); } touch(); viewQEdit($('#app')); };
+  $('#qt').oninput = e => { q.text = e.target.value; touch(); };
+  $('#qm').oninput = e => { q.marks = e.target.value === '' ? '' : Number(e.target.value); touch(); };
+  $('#qa').oninput = e => { q.attempt = Math.max(0, parseInt(e.target.value, 10) || 0); touch(); };
+  if ($('#ql')) { $('#ql').oninput = e => { q.lines = Math.max(0, Math.min(30, parseInt(e.target.value, 10) || 0)); touch(); }; $('#qlm').onchange = e => { q.linesMode = e.target.value; touch(); }; }
+  $('#addi').onclick = () => { q.items.push(newItem(q.kind)); touch(); drawItems(); const t = $$('#items textarea'); if (t.length) t[t.length - 1].focus(); };
+  $('#addm').onclick = () => { const t = prompt('Type or paste one question per line:'); if (!t) return; t.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => { const i = newItem(q.kind); i.t = x.replace(/^\(?[0-9ivxa-d]{1,4}[\).:]\s+/i, ''); q.items.push(i); }); touch(); drawItems(); };
+  $('#done').onclick = () => { try { history.back(); } catch (e) { goBack(); } };
+}
+
+/* ================= LAYOUT ================= */
+function viewLayout(app) {
+  setHeader('Layout', true, false); const l = P.l;
+  const sel = (k, lab, opts) => `<label>${lab}</label><select data-l="${k}">${opts.map(o => `<option value="${o[0]}" ${String(l[k]) === String(o[0]) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  const rng = (k, lab, min, max, step, unit) => `<label>${lab}<span class="sliderv" id="v_${k}">${l[k]}${unit}</span></label><input type="range" data-r="${k}" min="${min}" max="${max}" step="${step}" value="${l[k]}">`;
+  app.innerHTML = `<div class="card-box"><h3>Paper type</h3><div class="seg" id="tseg"><button data-t="junior" class="${l.type === 'junior' ? 'on' : ''}">Junior</button><button data-t="senior" class="${l.type === 'senior' ? 'on' : ''}">Senior</button></div>
+      <div class="muted" style="margin-top:6px">Junior: ruled answer lines under questions. Senior: no lines.</div>${sel('size', 'Paper size', [['A4', 'A4'], ['Letter', 'Letter'], ['Legal', 'Legal']])}${sel('family', 'Font style', [['serif', 'Serif (Times style)'], ['sans', 'Sans (Arial style)']])}${rng('font', 'Text size', 9, 18, 0.5, ' pt')}${rng('margin', 'Page margin', 8, 25, 1, ' mm')}</div>
+    <div class="card-box"><h3>Numbering</h3>${sel('qStyle', 'Question numbering', Object.keys(Q_STYLES).map(k => [k, k]))}${sel('itemStyle', 'Part numbering', [['roman', 'i, ii, iii'], ['ROMAN', 'I, II, III'], ['alpha', 'a, b, c'], ['ALPHA', 'A, B, C'], ['num', '1, 2, 3']])}${sel('itemWrap', 'Part brackets', [['(x)', '(i)'], ['x)', 'i)'], ['x.', 'i.'], ['x', 'i']])}${sel('optStyle', 'MCQ option letters', [['alpha', '(a) (b) (c) (d)'], ['ALPHA', '(A) (B) (C) (D)']])}${sel('optCols', 'MCQ options per row', [['auto', 'Automatic'], ['4', '4 in a row'], ['2', '2 in a row'], ['1', '1 in a row']])}
+      <label style="font-weight:normal"><input type="checkbox" data-c="continueNum" ${l.continueNum ? 'checked' : ''}> Continue question numbers across sections</label></div>
+    <div class="card-box"><h3>Marks</h3><label style="font-weight:normal"><input type="checkbox" data-c="showMarks" ${l.showMarks ? 'checked' : ''}> Show marks on the paper</label>${sel('marksStyle', 'Marks style', [['brackets', '[10]'], ['paren', '(10 marks)'], ['plain', '10 marks'], ['label', 'Marks: 10']])}</div>
+    <div class="card-box"><h3>Spacing</h3>${rng('qGap', 'Space between questions', 0, 20, 0.5, ' mm')}${rng('itemGap', 'Space between parts', 0, 10, 0.5, ' mm')}<div id="jrbox" style="${l.type === 'junior' ? '' : 'display:none'}">${rng('lineGap', 'Answer line spacing', 6, 16, 0.5, ' mm')}${sel('lineStyle', 'Answer line style', [['solid', 'Solid line'], ['dot', 'Dotted line']])}<div class="muted" style="margin-top:6px">The number of lines is set for each question in the Questions tab.</div></div>
+      <label style="font-weight:normal"><input type="checkbox" data-c="endNote" ${l.endNote ? 'checked' : ''}> Show "End of Paper" at the end</label></div>`;
+  $$('[data-l]').forEach(e => e.onchange = () => { l[e.dataset.l] = e.value; touch(); });
+  $$('[data-r]').forEach(e => e.oninput = () => { l[e.dataset.r] = Number(e.value); $('#v_' + e.dataset.r).textContent = e.value + (e.dataset.r === 'font' ? ' pt' : ' mm'); touch(); });
+  $$('[data-c]').forEach(e => e.onchange = () => { l[e.dataset.c] = e.checked; touch(); });
+  $$('#tseg button').forEach(b => b.onclick = () => { const t = b.dataset.t; if (t === l.type) return; l.type = t; if (t === 'junior') { l.font = Math.max(l.font, 14); l.qGap = Math.max(l.qGap, 6); } else { l.font = Math.min(l.font, 12); l.qGap = Math.min(l.qGap, 4); } touch(); render(); });
+}
+
+/* ================= PREVIEW / EXPORT ================= */
+function viewPreview(app) {
+  setHeader('Preview', true, false);
+  app.innerHTML = `<div class="card-box"><div id="pinfo" class="muted"></div><button class="btn" id="pr">&#128424; Print / Save as PDF</button><div class="row"><button class="btn alt" id="sh">Share as text</button><button class="btn alt" id="sb">Share paper file</button></div>
+    <div class="muted" style="margin-top:8px">To make a PDF: tap Print, then choose <b>Save as PDF</b> as the printer. You can then share the PDF from your phone.</div></div><div class="prevWrap" id="pw"><div class="prevInner" id="pi"></div></div>`;
+  const draw = () => { const r = paginate(P); $('#pi').innerHTML = pagesHTML(P, r); $('#pinfo').innerHTML = `<b>${r.pages.length}</b> page(s) | ${esc(P.l.size)} | ${P.l.type === 'junior' ? 'Junior' : 'Senior'} layout`; fit(); };
+  const fit = () => { const w = $('#pw'), i = $('#pi'); if (!w || !i) return; i.style.transform = 'none'; i.style.width = 'max-content'; const s = Math.min(1, (w.clientWidth - 16) / i.scrollWidth); i.style.transform = 'scale(' + s + ')'; i.style.margin = '8px'; w.style.height = (i.offsetHeight * s + 16) + 'px'; };
+  draw(); window.onresize = () => fit();
+  $('#pr').onclick = () => printPaper();
+  $('#sh').onclick = async () => { const t = plainText(P); try { if (navigator.share) { await navigator.share({ title: (P.d.subject || 'Exam paper'), text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t); toast('Paper text copied'); } catch (e) { toast('Sharing is not available here'); } };
+  $('#sb').onclick = () => shareFile(((P.d.subject || 'exam') + '_' + (P.d.cls || 'paper')).replace(/[^\w\-]+/g, '_') + '.json', JSON.stringify({ type: 'epm-backup', papers: [P] }));
+}
+function printPaper() {
+  const r = paginate(P), pa = $('#printArea'); pa.className = 'pp'; pa.innerHTML = pagesHTML(P, r);
+  let st = $('#pageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  st.textContent = `@page{size:${r.W}mm ${r.H}mm;margin:0}`; flush(); setTimeout(() => window.print(), 250);
+}
+async function shareFile(name, text) {
+  try { const f = new File([text], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('File saved in Downloads');
+}
+$('#act').onclick = () => { if (ROLE && ui.view === 'home') nav('settings'); };
+
+/* ================= START ================= */
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body></html>
